@@ -1220,37 +1220,67 @@
       img: "icons/ad-seosikwang.png", name: "서식왕",
       short: "서식 10,237종+",
       line: "실무·행정 서식 10,237종+와 혼자하기 가이드 — 원본 그대로",
-      url: "https://kiyoung762-design.github.io/docuhub/" },
+      url: "https://kiyoung762-design.github.io/docuhub/", id: "seosikwang" },
     { icon: "🚽", title: "급할 땐 — 급똥", sub: "지금 문 연 화장실·약국·편의점·로또",
       img: "icons/ad-geupddong.png", name: "급똥",
       short: "문 연 화장실·약국",
       line: "지금 문 연 가장 가까운 화장실·약국·편의점·로또",
-      url: "https://kiyoung762-design.github.io/toiletsos/" },
+      url: "https://kiyoung762-design.github.io/toiletsos/", id: "geupddong" },
     { icon: "🏃", title: "오늘도 심장ON", sub: "내 폰 MP3·지도·스탑워치 러닝 기록",
       img: "icons/ad-simjangon.png", name: "오늘도 심장ON",
       short: "러닝 기록",
       line: "내 폰 MP3·지도·스탑워치로 달리기 기록",
-      url: "https://kiyoung762-design.github.io/running-log/" },
+      url: "https://kiyoung762-design.github.io/running-log/", id: "simjangon" },
     { icon: "⚖️", title: "판례는 — 세모판", sub: "실제 판례 50,283건 · 만화·변론 도우미",
       img: "icons/ad-semopan.png", name: "세모판",
       short: "판례 50,283건",
       line: "국가법령정보집 실제 판례 50,283건 · 만화·변론 도우미",
-      url: "https://kiyoung762-design.github.io/panrye/" },
+      url: "https://kiyoung762-design.github.io/panrye/", id: "semopan" },
     { icon: "🥩", title: "고기는 — 고기없소", sub: "전국 29,000+ 고깃집 지도 · 부위 도감",
       img: "icons/ad-gogieopso.png", name: "고기없소",
       short: "전국 고깃집 지도",
       line: "전국 29,000+ 고깃집 지도 · 부위 도감 · 약속 공유",
-      url: "https://kiyoung762-design.github.io/gogieopso/" },
+      url: "https://kiyoung762-design.github.io/gogieopso/", id: "gogieopso" },
     { icon: "🔧", title: "자재는 — 자재SOS", sub: "현장 근처 철물·공구·자재상 찾기",
       img: "icons/ad-jajaesos.png", name: "자재SOS",
       short: "철물·공구·자재상",
       line: "현장 근처 철물·공구·자재상 찾기",
-      url: "https://kiyoung762-design.github.io/jajaesos/" }
+      url: "https://kiyoung762-design.github.io/jajaesos/", id: "jajaesos" }
   ];
+  /* ── 중앙 광고 스위치 ──────────────────
+     https://kiyoung762-design.github.io/ads.json 한 곳만 고치면 영상모음 앱 전부의 광고 링크가 바뀐다.
+     그 앱의 playLive 가 true 이고 playUrl 이 있으면 링크를 웹 주소 대신 플레이 스토어 주소로 바꾼다.
+     읽지 못하면(오프라인·시간 초과) 원래 웹 주소를 그대로 둔다. */
+  var ADS_SWITCH_URL = "https://kiyoung762-design.github.io/ads.json";
+  function applyAdSwitch(map) {
+    if (!map) return;
+    PROMOS.forEach(function (p) {
+      var it = map[p.id];
+      if (!it || it.playLive !== true || !it.playUrl) return;
+      p.url = it.playUrl;
+      var links = document.querySelectorAll('a[data-ad-id="' + p.id + '"]');
+      for (var i = 0; i < links.length; i++) links[i].href = it.playUrl;
+    });
+  }
+  function loadAdSwitch() {
+    if (typeof fetch !== "function") return;
+    var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 1500) : null;
+    fetch(ADS_SWITCH_URL + "?t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (timer) clearTimeout(timer);
+        applyAdSwitch(j && j.apps ? j.apps : j);
+      })
+      .catch(function () { if (timer) clearTimeout(timer); });
+  }
+  loadAdSwitch();
+
   function makePromo(n) {
     var p = PROMOS[n % PROMOS.length];
     var a = document.createElement("a");
     a.className = "promo";
+    a.setAttribute("data-ad-id", p.id);
     a.href = p.url;
     a.target = "_blank";
     a.rel = "noopener";
@@ -1279,6 +1309,7 @@
     var p = PROMOS[n % PROMOS.length];
     var a = document.createElement("a");
     a.className = "adcard";
+    a.setAttribute("data-ad-id", p.id);
     a.href = p.url;
     a.target = "_blank";
     a.rel = "noopener";
@@ -2983,6 +3014,7 @@
       a.href = p.url;
       a.target = "_blank";
       a.rel = "noopener";
+      a.setAttribute("data-ad-id", p.id);
       a.setAttribute("aria-label", "광고 · " + p.name + " 앱 열기 (새 창)");
       var tg = document.createElement("i"); tg.className = "ad-tag"; tg.textContent = "광고";
       var img = document.createElement("img");
