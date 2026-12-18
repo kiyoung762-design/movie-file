@@ -349,7 +349,7 @@
   .fs-exit:active{transform:scale(.93)}
   .slide.fs .fs-exit{display:grid}
 
-  /* ── 전체화면 아래 한 줄 광고 (급똥 · 서식왕) ──────────
+  /* ── 전체화면 아래 한 줄 광고 (자사 앱 6개, 둘씩 순환) ──────────
      가로 전체화면에서만 화면 맨 아래에 얇게 붙는다. 재생기·유튜브 컨트롤·'건너뛰기' 버튼과
      겹치지 않도록 영상 영역(.feed)의 아래를 이 높이만큼 비워 두고, 비운 자리에만 놓는다. */
   :root{--fsad-h:40px}
@@ -362,10 +362,11 @@
   }
   body.fs-on .fs-ad, body.fs-css .fs-ad{display:flex}
   .fs-ad a{
-    flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:6px;
+    flex:1 1 0; min-width:0; display:none; align-items:center; justify-content:center; gap:6px;
     height:var(--fsad-h); padding:0 8px; text-decoration:none; color:#fff;
   }
-  .fs-ad a + a{border-left:1px solid rgba(255,255,255,.1)}
+  .fs-ad a.on{display:flex}
+  .fs-ad a.on + a.on{border-left:1px solid rgba(255,255,255,.1)}
   .fs-ad a:active{background:rgba(255,255,255,.08)}
   .fs-ad .ad-tag{
     flex:none; font-style:normal; font-size:8.5px; font-weight:700; letter-spacing:.2px;
@@ -1209,22 +1210,42 @@
     [center - 1, center, center + 1].forEach(prefetchPoster);
   }
 
-  /* ── 앱 소개 배너 (급똥·서식왕 두 앱) ──────────
+  /* ── 앱 소개 배너 (자사 앱 6개) ──────────
      피드 사이에 광고 슬라이드를 끊지 않고, 10편마다 그 영상의 캑션 아래에 얇은 카드 하나만 둔다.
-     두 앱을 번갈아 보여 주고, 누르면 새 탭으로 연다. */
+     여섯 앱을 차례로 순환해 보여 주고, 누르면 새 탭으로 연다. */
   /* 피드 배너와 목록 카드가 같은 앱 목록을 쓴다. img·name·line 은 목록 카드용,
      icon·title·sub 는 피드 배너용. 문구는 실제 기능만 적는다(과장 금지). */
   var PROMOS = [
-    { icon: "🚽", title: "급할 땐 — 급똥", sub: "화장실·편의점·약국·카페·로또판매점",
-      img: "icons/ad-geupddong.png", name: "급똥",
-      short: "화장실부터 로또판매점까지",
-      line: "급할 때 가장 가까운 곳으로 — 화장실·편의점·약국·카페·로또판매점",
-      url: "https://kiyoung762-design.github.io/toiletsos/" },
-    { icon: "👑", title: "원서식은 — 서식왕", sub: "필요한 서식 한 곳에서",
+    { icon: "📄", title: "원서식은 — 서식왕", sub: "실무·행정 서식 10,237종+ · 혼자하기 가이드",
       img: "icons/ad-seosikwang.png", name: "서식왕",
-      short: "서식 2,388종",
-      line: "관공서·법원·은행 서식 2,388종, 원본 그대로",
-      url: "https://kiyoung762-design.github.io/docuhub/" }
+      short: "서식 10,237종+",
+      line: "실무·행정 서식 10,237종+와 혼자하기 가이드 — 원본 그대로",
+      url: "https://kiyoung762-design.github.io/docuhub/" },
+    { icon: "🚽", title: "급할 땐 — 급똥", sub: "지금 문 연 화장실·약국·편의점·로또",
+      img: "icons/ad-geupddong.png", name: "급똥",
+      short: "문 연 화장실·약국",
+      line: "지금 문 연 가장 가까운 화장실·약국·편의점·로또",
+      url: "https://kiyoung762-design.github.io/toiletsos/" },
+    { icon: "🏃", title: "오늘도 심장ON", sub: "내 폰 MP3·지도·스탑워치 러닝 기록",
+      img: "icons/ad-simjangon.png", name: "오늘도 심장ON",
+      short: "러닝 기록",
+      line: "내 폰 MP3·지도·스탑워치로 달리기 기록",
+      url: "https://kiyoung762-design.github.io/running-log/" },
+    { icon: "⚖️", title: "판례는 — 세모판", sub: "실제 판례 50,283건 · 만화·변론 도우미",
+      img: "icons/ad-semopan.png", name: "세모판",
+      short: "판례 50,283건",
+      line: "국가법령정보집 실제 판례 50,283건 · 만화·변론 도우미",
+      url: "https://kiyoung762-design.github.io/panrye/" },
+    { icon: "🥩", title: "고기는 — 고기없소", sub: "전국 29,000+ 고깃집 지도 · 부위 도감",
+      img: "icons/ad-gogieopso.png", name: "고기없소",
+      short: "전국 고깃집 지도",
+      line: "전국 29,000+ 고깃집 지도 · 부위 도감 · 약속 공유",
+      url: "https://kiyoung762-design.github.io/gogieopso/" },
+    { icon: "🔧", title: "자재는 — 자재SOS", sub: "현장 근처 철물·공구·자재상 찾기",
+      img: "icons/ad-jajaesos.png", name: "자재SOS",
+      short: "철물·공구·자재상",
+      line: "현장 근처 철물·공구·자재상 찾기",
+      url: "https://kiyoung762-design.github.io/jajaesos/" }
   ];
   function makePromo(n) {
     var p = PROMOS[n % PROMOS.length];
@@ -1249,11 +1270,11 @@
 
   /* ── 목록의 앱 소개 카드 ────────────────
      목록이 첫 화면이 되면서 광고가 보일 자리는 목록이다. 영상 8칸마다 한 칸씩,
-     두 앱(급똥·서식왕)을 번갈아 둔다.
+     자사 앱 6개(서식왕·급똥·오늘도 심장ON·세모판·고기없소·자재SOS)를 차례로 둔다.
      영상 칸보다 크게(아이콘 88px·두 줄 문구·'지금 열기' 버튼) 둔다.
      분류·'안 본 영상만'과 상관없이 흐름에 섞이지만,
      편수(칩 숫자·"N편")에는 넣지 않는다 — 광고가 영상 수를 부풀리면 안 된다. */
-  var AD_GAP = 8;          // 영상 8칸마다 광고 1칸 — 69편 기준 8자리라 급똥·서식왕이 4번씩 고르게 나온다
+  var AD_GAP = 8;          // 영상 8칸마다 광고 1칸 — 자사 앱 6개가 차례로 돌고 목록마다 모두 한 번씩은 나온다
   function makeAdCard(n) {
     var p = PROMOS[n % PROMOS.length];
     var a = document.createElement("a");
@@ -1986,6 +2007,7 @@
     FS = { id: v.id, css: false, syncing: true };
     fsHoldId = v.id; fsHold(1500);          // 폭이 바뀌어도 보던 영상 자리를 지킨다
     document.body.classList.add("fs-on");
+    startFsAd();
     setFsSlide(i);
     fsTip(slide, "두 번 탭은 10초 이동 · 나가기는 오른쪽 위");
     refreshSoon();
@@ -2080,6 +2102,7 @@
     if (!FS) return;
     fsHoldId = FS.id; fsHold(1200);          // 나올 때도 폭이 바뀐다 — 보던 영상 자리를 지킨다
     FS = null;
+    stopFsAd();
     unlockLandscape();
     document.body.classList.remove("fs-on", "fs-css");
     Array.prototype.forEach.call(feed.querySelectorAll(".slide.fs"), function (s) {
@@ -2950,7 +2973,7 @@
   })();
 
   /* ── 가로 전체화면 아래 한 줄 광고 ─────────────
-     두 앱(급똥·서식왕)을 나란히 두고, 누르면 새 창으로 연다.
+     여섯 앱 중 둘씩 나란히 보여 주고 6초마다 다음 둘로 넘긴다. 누르면 새 창으로 연다.
      영상 영역의 아래를 이 높이만큼 비워 두므로(--fsad-h) 유튜브 컨트롤·건너뛰기 버튼을 가리지 않는다. */
   function buildFsAd() {
     var el = $("#fsAd");
@@ -2963,12 +2986,38 @@
       a.setAttribute("aria-label", "광고 · " + p.name + " 앱 열기 (새 창)");
       var tg = document.createElement("i"); tg.className = "ad-tag"; tg.textContent = "광고";
       var img = document.createElement("img");
-      img.src = p.img; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.src = p.img; img.alt = ""; img.loading = "eager"; img.decoding = "async";
       var b = document.createElement("b"); b.textContent = p.name;
       var s = document.createElement("span"); s.textContent = p.short || "";
       a.appendChild(tg); a.appendChild(img); a.appendChild(b); a.appendChild(s);
       el.appendChild(a);
     });
+    fsAdAt = 0;
+    fsAdPaint();
+  }
+
+  /* 전체화면 한 줄 광고는 6개 앱 중 둘씩만 보여 주고, 6초마다 다음 둘로 넘긴다(순환).
+     숨은 앱은 display:none 이라 탭·낭독기에서 빠진다. */
+  var FS_AD_SHOW = 2, FS_AD_MS = 6000, fsAdAt = 0, fsAdTimer = null;
+  function fsAdPaint() {
+    var links = document.querySelectorAll("#fsAd a");
+    for (var i = 0; i < links.length; i++) {
+      var d = (i - fsAdAt + links.length) % links.length;
+      links[i].classList.toggle("on", d < FS_AD_SHOW);
+    }
+  }
+  function startFsAd() {
+    fsAdAt = 0; fsAdPaint();
+    if (PROMOS.length <= FS_AD_SHOW) return;
+    clearInterval(fsAdTimer);
+    fsAdTimer = setInterval(function () {
+      if (!FS) return;
+      fsAdAt = (fsAdAt + FS_AD_SHOW) % PROMOS.length;
+      fsAdPaint();
+    }, FS_AD_MS);
+  }
+  function stopFsAd() {
+    clearInterval(fsAdTimer); fsAdTimer = null;
   }
 
   /* ── 목록 ⇄ 피드 오가기 ─────────────────
@@ -3184,7 +3233,7 @@
 
   /* ── 시작 ─────────────────────────────── */
   renderInAppBar();
-  buildFsAd();                      // 가로 전체화면 아래 한 줄 광고(급똥·서식왕)
+  buildFsAd();                      // 가로 전체화면 아래 한 줄 광고(자사 앱 6개 순환)
   loadYT().catch(function () {});   // 첫 재생이 빨라지도록 API를 미리 받아 둔다
   startWatchClock();                // 본 영상 기록용 재생 시간 측정
   showHome(true);                   // 첫 화면은 목록 — 스플래시 뒤로 목록이 보인다
