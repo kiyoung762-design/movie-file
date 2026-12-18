@@ -18,25 +18,39 @@ window.addEventListener('load', function(){
       var d = document.createElement('div');
       d.style.cssText='position:fixed;left:4px;top:60px;width:320px;height:180px;opacity:0.01;pointer-events:none';
       document.body.appendChild(d);
-      var settled=false;
+      var settled=false, poll=null;
       function done(v){
         if(settled) return; settled=true;
+        if (poll) clearInterval(poll);
         window.RESULTS[id]=v;
         try{ p.destroy(); }catch(e){}
         d.remove();
         document.getElementById('out').textContent += id+' '+v+'\n';
-        setTimeout(next, 150);
+        setTimeout(next, 120);
       }
       var p = new YT.Player(d, {
         videoId:id,
         playerVars:{autoplay:1, mute:1, controls:0, rel:0, playsinline:1, origin:location.origin, hl:'ko'},
         events:{
-          onReady:function(e){ try{ e.target.mute(); e.target.playVideo(); }catch(err){} },
+          onReady:function(e){
+            try{ e.target.mute(); e.target.playVideo(); }catch(err){}
+            // 광고가 먼저 나와도 임베드 자체가 열린 것 — 영상 길이가 잡히면 재생 가능으로 본다
+            var t0 = Date.now();
+            poll = setInterval(function(){
+              if (settled) return;
+              try{
+                var dur = e.target.getDuration ? e.target.getDuration() : 0;
+                var st = e.target.getPlayerState ? e.target.getPlayerState() : -1;
+                if (st === 1 || st === 3 || dur > 0) { done('ok'); return; }
+              }catch(err){}
+              if (Date.now() - t0 > 14000) done('timeout');
+            }, 500);
+          },
           onStateChange:function(e){ if(e.data===1||e.data===3) done('ok'); },
           onError:function(e){ done('err'+e.data); }
         }
       });
-      setTimeout(function(){ if(!settled) done('timeout'); }, 9000);
+      setTimeout(function(){ if(!settled) done('timeout'); }, 22000);
     }
     next();
   }
