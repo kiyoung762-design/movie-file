@@ -3,7 +3,7 @@
  * - data/videos.json 은 네트워크 우선: 새 목록을 먼저 받고, 네트워크가 없을 때만 마지막 목록을 쓴다.
  * - 유튜브 영상(iframe)·썸네일은 캐시하지 않는다. 원본은 항상 유튜브에서 직접 재생된다.
  */
-const CACHE_NAME = 'moviefile-v1'; // v1: 2026-12-18 — 영화파일 첫 배포
+const CACHE_NAME = 'moviefile-v2'; // v2: 2026-12-18 — 영화파일 첫 정식 배포(116편)
 const SHELL = [
   './',
   './index.html',
