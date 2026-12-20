@@ -572,6 +572,38 @@
   }
   .adcard .ad-cta .ad-arrow{font-size:13px; line-height:1; opacity:.9}
 
+  /* ── 쿠팡 파트너스 한 줄 배너 (목록 맨 아래) ──────────
+     목록 화면 맨 아래에만 붙는 얇은 띠 하나 — 영상(시청 화면)은 가리지 않는다.
+     공정위 대가성 문구를 늘 함께 보이게 두고, ✕ 로 그날 하루 닫을 수 있다. */
+  .cp-bar{
+    flex:none; display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:4px;
+    padding:4px 8px 5px 12px; padding-bottom:calc(5px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border-top:1px solid rgba(255,255,255,.12);
+  }
+  .cp-bar[hidden]{display:none}
+  .cp-link{
+    display:flex; align-items:center; gap:6px; min-width:0; height:30px;
+    text-decoration:none; color:#fff;
+  }
+  .cp-link:active{opacity:.7}
+  .cp-ic{flex:none; font-size:13px; line-height:1}
+  .cp-label{
+    flex:0 1 auto; min-width:0; font-size:12px; font-weight:700; letter-spacing:-.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .cp-cta{flex:none; font-size:11px; font-weight:700; letter-spacing:-.2px; color:#ffb000; white-space:nowrap}
+  .cp-x{
+    flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+    color:rgba(255,255,255,.7); font-size:12px; line-height:1;
+  }
+  .cp-x:active{transform:scale(.93)}
+  .cp-note{
+    grid-column:1 / -1; margin:0 0 1px; font-size:10px; font-weight:400; line-height:1.35;
+    letter-spacing:-.1px; color:rgba(255,255,255,.62); word-break:keep-all;
+  }
+
   .sh-empty{padding:48px 20px; text-align:center;
     color:rgba(255,255,255,.5); font-size:12.5px; line-height:1.6}
   .sh-empty b{display:block; margin-bottom:6px; color:#fff; font-size:14.5px; font-weight:600}
@@ -755,6 +787,15 @@
   </div>
   <div class="chips" id="sheetChips" role="tablist" aria-label="영화 분류"></div>
   <div class="sheet-body" id="sheetBody"></div>
+  <div class="cp-bar" id="cpBar" role="complementary" aria-label="광고 · 쿠팡" hidden>
+    <a class="cp-link" id="cpLink" href="https://link.coupang.com/re/AFFSRP?pageKey=%EB%B9%94%ED%94%84%EB%A1%9C%EC%A0%9D%ED%84%B0&lptag=AF1925764" target="_blank" rel="noopener sponsored" data-coupang="AF1925764">
+      <span class="cp-ic" aria-hidden="true">🛒</span>
+      <span class="cp-label" id="cpLabel">빔프로젝터·팝콘·담요</span>
+      <span class="cp-cta">쿠팡에서 보기 ›</span>
+    </a>
+    <button class="cp-x" id="cpClose" type="button" aria-label="쿠팡 배너 닫기">✕</button>
+    <p class="cp-note" id="cpNote">이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
 </section>
 
 <div class="hint" id="hint">옆으로 넘기기 · 한 번 탭 재생/멈춤 · 두 번 탭 왼쪽 -10초·오른쪽 +10초 · ⛶ 가로 전체화면</div>
@@ -1279,10 +1320,73 @@
       .then(function (j) {
         if (timer) clearTimeout(timer);
         applyAdSwitch(j && j.apps ? j.apps : j);
+        applyCoupangSwitch(j && j.coupang);
       })
       .catch(function () { if (timer) clearTimeout(timer); });
   }
   loadAdSwitch();
+
+  /* ── 쿠팡 파트너스 한 줄 배너 ─────────────────────
+     목록 화면 맨 아래에만 붙는 얇은 띠 하나 — 영상(시청 화면)은 가리지 않는다.
+     문구·검색어·링크·공정위 문구는 중앙 스위치 ads.json 의 coupang 이 우선하고,
+     읽지 못하면 아래 기본값을 그대로 쓴다. coupang.enabled 를 false 로 바꾸면
+     영상모음 9개 앱에서 한 번에 꺼진다. 링크는 쿠팡 파트너스 검색 딥링크
+     (link.coupang.com/re/AFFSRP?pageKey=검색어&lptag=AF1925764)다. */
+  var COUPANG = {
+    enabled: true,
+    partnerId: "AF1925764",
+    link: "https://link.coupang.com/re/AFFSRP?pageKey={q}&lptag={partner_id}",
+    label: "빔프로젝터·팝콘·담요",
+    query: "빔프로젝터",
+    disclosure: "이 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+  };
+  var COUPANG_OFF_KEY = "moviefile_coupang_off";   // ✕ 로 닫은 날짜 — 그날 하루만 숨긴다
+  function coupangToday() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function coupangUrl(c) {
+    return String(c.link || "").replace("{q}", encodeURIComponent(c.query || ""))
+      .replace("{partner_id}", encodeURIComponent(c.partnerId || ""));
+  }
+  function renderCoupangBar() {
+    var el = $("#cpBar");
+    if (!el) return;
+    var off = false;
+    try { off = localStorage.getItem(COUPANG_OFF_KEY) === coupangToday(); } catch (e) {}
+    var show = COUPANG.enabled && !!COUPANG.label && !!COUPANG.query && !off;
+    el.hidden = !show;
+    if (!show) return;
+    var a = $("#cpLink");
+    if (a) a.href = coupangUrl(COUPANG);
+    var lb = $("#cpLabel"); if (lb) lb.textContent = COUPANG.label;
+    var nt = $("#cpNote"); if (nt) nt.textContent = COUPANG.disclosure;
+    el.setAttribute("aria-label", "광고 · 쿠팡 " + COUPANG.label);
+  }
+  function applyCoupangSwitch(c) {
+    if (!c || typeof c !== "object") return;
+    if (c.enabled === true) COUPANG.enabled = true;
+    else if (c.enabled === false) COUPANG.enabled = false;
+    if (c.partner_id) COUPANG.partnerId = String(c.partner_id);
+    if (c.disclosure) COUPANG.disclosure = String(c.disclosure);
+    if (c.link) COUPANG.link = String(c.link);
+    var g = c.genres && c.genres["movie-file"];
+    if (g) {
+      if (g.label) COUPANG.label = String(g.label);
+      if (g.query) COUPANG.query = String(g.query);
+      if (g.link) COUPANG.link = String(g.link);
+    }
+    renderCoupangBar();
+  }
+  function initCoupangBar() {
+    var x = $("#cpClose");
+    if (x) x.addEventListener("click", function () {
+      var el = $("#cpBar");
+      if (el) el.hidden = true;
+      try { localStorage.setItem(COUPANG_OFF_KEY, coupangToday()); } catch (e) {}
+    });
+    renderCoupangBar();
+  }
 
   function makePromo(n) {
     var p = PROMOS[n % PROMOS.length];
@@ -3274,6 +3378,7 @@
   /* ── 시작 ─────────────────────────────── */
   renderInAppBar();
   buildFsAd();                      // 가로 전체화면 아래 한 줄 광고(자사 앱 6개 순환)
+  initCoupangBar();                 // 목록 맨 아래 쿠팡 파트너스 한 줄 배너
   loadYT().catch(function () {});   // 첫 재생이 빨라지도록 API를 미리 받아 둔다
   startWatchClock();                // 본 영상 기록용 재생 시간 측정
   showHome(true);                   // 첫 화면은 목록 — 스플래시 뒤로 목록이 보인다
