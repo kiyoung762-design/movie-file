@@ -240,45 +240,18 @@
   }
   .ic:active{transform:scale(.93)}
 
-  /* 구글 로그인 (선택) — 얇은 알약 버튼, 로그인하면 프로필 사진 원으로 바뀐다 */
-  .gbtn{
-    display:flex; align-items:center; gap:6px; height:30px; padding:0 11px 0 8px;
-    border-radius:999px; background:var(--glass); border:1px solid var(--line);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-    font-size:11.5px; font-weight:600; letter-spacing:-.2px; color:#fff;
-  }
-  .gbtn:active{transform:scale(.95)}
-  .gbtn svg{width:14px; height:14px; flex:none}
-  .avatar{
-    display:none; width:30px; height:30px; border-radius:50%; object-fit:cover;
-    border:1px solid rgba(255,255,255,.35); background:#2a2a2e;
-  }
-  .avatar.on{display:block}
-  .avatar.noimg{
-    background:#2a2a2e no-repeat center/60% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bbb' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='9' r='3.4'/%3E%3Cpath d='M5.5 19.5a6.8 6.8 0 0 1 13 0'/%3E%3C/svg%3E");
-  }
-
   /* 상단 좋아요만 보기 토글 — 태그 필터 바를 없앤 자리를 대신한다 */
   .ic.on{color:#ffc94d; border-color:rgba(255,201,77,.46); background:rgba(255,201,77,.14)}
   /* 상단 '안 본 영상만 보기' 토글 */
   .ic.seen-on{color:#48e08f; border-color:rgba(72,224,143,.42); background:rgba(72,224,143,.12)}
 
-  /* 상단 버튼이 여섯 개가 되어 좁은 화면에서도 한 줄에 들어가게 조금 좁힌다 */
+  /* 상단 버튼이 다섯 개가 되어 좁은 화면에서도 한 줄에 들어가게 조금 좁힌다 */
   @media (max-width:440px){
     .top{padding-left:12px; padding-right:12px}
     .top-actions{gap:6px}
     .ic{width:31px; height:31px}
-    .gbtn{height:28px; padding:0 9px 0 7px; gap:5px}
     .brand{font-size:13.5px}
     .brand span{font-size:10.5px; margin-left:5px}
-  }
-  /* 정말 좁은 화면(360~375dp)에서는 로그인 버튼의 글자를 빼고 구글 마크만 남긴다 */
-  @media (max-width:380px){
-    .top-actions{gap:5px}
-    .ic{width:30px; height:30px}
-    .gbtn{width:30px; height:30px; padding:0; justify-content:center; border-radius:50%}
-    .gbtn span{display:none}
-    .gbtn svg{width:15px; height:15px}
   }
 
   /* ── 안내·토스트 ────────────────────────── */
@@ -610,7 +583,7 @@
   body.sheet-on .pbar{display:none}
 
   /* ── 첫 화면(목록) ──────────────────────
-     앱을 열면 목록이 먼저 뜬다. 이때는 상단 앱 바(브랜드·로그인·랜덤·공유)를 목록 위에 그대로 두고,
+     앱을 열면 목록이 먼저 뜬다. 이때는 상단 앱 바(브랜드·랜덤·공유)를 목록 위에 그대로 두고,
      목록의 머리줄은 그 아래에서 시작한다. 목록 자체가 첫 화면이라 ▦·♥·✓ 필터는 숨긴다. */
   body.home .top{z-index:58}
   body.home .sheet{padding-top:calc(var(--top-h) + env(safe-area-inset-top))}
@@ -741,11 +714,6 @@
     <button class="ic" id="seenBtn" type="button" aria-label="안 본 영상만 보기" aria-pressed="false" title="안 본 영상만 보기">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.3 12.2l2.6 2.6 4.8-5.2"/></svg>
     </button>
-    <button class="gbtn" id="gbtn" type="button" aria-label="구글 계정으로 로그인">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      <span>로그인</span>
-    </button>
-    <img class="avatar" id="avatar" alt="내 프로필" title="누르면 로그아웃">
     <button class="ic" id="randomBtn" type="button" aria-label="랜덤 재생" title="랜덤 재생">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 7h3.5l3 4M20 7h-3.2l-3.3 4.4"/>
@@ -809,9 +777,8 @@
   var SDK_URL = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
   var IOS_HINT = "아이폰은 사파리로 열어 주세요";
   var LIKES_KEY = "moviefile_likes";
-  var WATCH_KEY = "moviefile_watched";     // 본 영상 기록(localStorage, 로그인하면 클라우드와 합침)
+  var WATCH_KEY = "moviefile_watched";     // 본 영상 기록(localStorage)
   var INAPP_BAR_KEY = "moviefile_inapp_bar_dismissed";
-  var FB_LOGIN_KEY = "moviefile_google";     // 이 기기에서 구글 로그인을 쓴 적이 있는지(다음에 열 때 프로필을 바로 되살린다)
   var RESUME_KEY = "moviefile_resume";        // 새 버전 적용으로 새로고침할 때 보던 영상을 기억해 둔다
 
   // 브라우저가 이전 스크롤 위치를 되살리면 랜덤 시작이 0번으로 돌아간다 — 직접 잡는다.
@@ -877,164 +844,6 @@
   }
   function isWatched(id) { return watched.has(id); }
 
-  /* ── 구글 로그인 + 좋아요 동기화 (선택) ─────────────────────────
-     로그인하지 않아도 모든 기능은 그대로 동작한다. 로그인하면 좋아요가
-     Firestore(users/{uid}/likes)에 저장되어 기기 간에 이어진다.
-     아래 설정값은 웹 앱 공개 키다(접근 통제는 Firestore 보안 규칙이 한다). */
-  var FB_CFG = {
-    apiKey: "AIzaSyCOt6SBU_DNb_3qNi0wrFjXN8BrtZAFRdg",
-    authDomain: "giyeong-apps.firebaseapp.com",
-    projectId: "giyeong-apps",
-    storageBucket: "giyeong-apps.firebasestorage.app",
-    messagingSenderId: "519286222465",
-    appId: "1:519286222465:web:b43695aaeace100498a780"
-  };
-  var FB_VER = "10.12.5";
-  var fbPromise = null;
-  var fbUser = null;          // 로그인한 사람(없으면 null) — 기능은 이 값을 쓰지 않는다
-
-  function loadScriptOnce(src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = src; s.async = true;
-      s.onload = function () { resolve(true); };
-      s.onerror = function () { reject(new Error("script:" + src)); };
-      document.head.appendChild(s);
-    });
-  }
-  function ensureFirebase() {
-    if (fbPromise) return fbPromise;
-    var base = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
-    fbPromise = loadScriptOnce(base + "firebase-app-compat.js")
-      .then(function () { return loadScriptOnce(base + "firebase-auth-compat.js"); })
-      .then(function () { return loadScriptOnce(base + "firebase-firestore-compat.js"); })
-      .then(function () {
-        if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
-        var fb = { auth: firebase.auth(), db: firebase.firestore() };
-        fb.auth.onAuthStateChanged(function (u) {
-          fbUser = u || null;
-          try {
-            if (u) localStorage.setItem(FB_LOGIN_KEY, "1");
-            else localStorage.removeItem(FB_LOGIN_KEY);
-          } catch (e) {}
-          renderAuth();
-          if (u) { syncLikesFromCloud(fb, u); syncWatchedFromCloud(fb, u); }
-        });
-        // 팝업이 막혀 리디렉션으로 넘어간 경우의 결과를 받아 둔다
-        fb.auth.getRedirectResult().catch(function () {});
-        return fb;
-      })
-      .catch(function (err) { fbPromise = null; throw err; });
-    return fbPromise;
-  }
-  function likesCol(fb, uid) { return fb.db.collection("users").doc(uid).collection("likes"); }
-
-  /* 로그인 상태를 헤더에 반영: 로그인 전에는 '로그인' 버튼, 로그인 후에는 프로필 사진 원 */
-  function renderAuth() {
-    var btn = $("#gbtn"), av = $("#avatar");
-    if (!btn || !av) return;
-    if (fbUser) {
-      btn.style.display = "none";
-      av.classList.add("on");
-      if (fbUser.photoURL) {
-        av.classList.remove("noimg");
-        av.src = fbUser.photoURL;
-      } else {
-        av.classList.add("noimg");
-        av.removeAttribute("src");
-      }
-      av.alt = (fbUser.displayName || "내 프로필") + " · 누르면 로그아웃";
-    } else {
-      btn.style.display = "";
-      av.classList.remove("on", "noimg");
-      av.removeAttribute("src");
-      av.alt = "내 프로필";
-    }
-  }
-
-  /* 화면에 그려진 ♥ 를 현재 likes 기준으로 다시 칠한다(클라우드에서 받아 온 뒤) */
-  function refreshHearts() {
-    Array.prototype.forEach.call(feed.querySelectorAll(".slide"), function (s) {
-      var b = s.querySelector('[aria-label="좋아요"]');
-      if (!b) return;
-      var on = isLiked(s.dataset.id);
-      if (b.classList.contains("on") !== on) {
-        b.classList.toggle("on", on);
-        b.innerHTML = on ? ICON.heartOn : ICON.heart;
-      }
-    });
-  }
-
-  /* 내 좋아요를 클라우드와 양방향으로 맞춘다. 로컬(localStorage)은 그대로 둔다. */
-  function syncLikesFromCloud(fb, u) {
-    likesCol(fb, u.uid).get().then(function (snap) {
-      var remote = {};
-      snap.forEach(function (d) { remote[d.id] = true; });
-      var changed = false;
-      Object.keys(remote).forEach(function (id) {
-        if (!likes.has(id)) { likes.add(id); changed = true; }
-      });
-      var push = [];
-      likes.forEach(function (id) { if (!remote[id]) push.push(id); });   // 이 기기에만 있던 좋아요 올리기
-      if (changed) saveLikes();
-      if (push.length) {
-        var batch = fb.db.batch();
-        var col = likesCol(fb, u.uid);
-        push.forEach(function (id) {
-          batch.set(col.doc(id), { at: firebase.firestore.FieldValue.serverTimestamp() });
-        });
-        batch.commit().catch(function () {});
-      }
-      if (changed) {
-        refreshHearts();
-        if (likedOnly) buildView(true);
-      }
-    }).catch(function () {});
-  }
-
-  function cloudSetLike(id, on) {
-    if (!fbUser || !window.firebase || !firebase.apps.length) return;
-    var ref = likesCol({ db: firebase.firestore() }, fbUser.uid).doc(id);    if (on) ref.set({ at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
-    else ref.delete().catch(function () {});
-  }
-
-  /* ── 본 영상 기록 동기화 (좋아요와 같은 방식) ──────────────
-     로그인하면 users/{uid}/watched 에 영상 ID만 저장되어 기기 사이에 이어진다.
-     좋아요처럼 양방향으로 합친다(클라우드에 없던 기록은 올리고, 이 기기에 없던 기록은 받는다). */
-  function watchedCol(fb, uid) { return fb.db.collection("users").doc(uid).collection("watched"); }
-
-  function syncWatchedFromCloud(fb, u) {
-    watchedCol(fb, u.uid).get().then(function (snap) {
-      var remote = {};
-      snap.forEach(function (d) { remote[d.id] = true; });
-      var changed = false;
-      Object.keys(remote).forEach(function (id) {
-        if (!watched.has(id)) { watched.add(id); changed = true; }
-      });
-      var push = [];
-      watched.forEach(function (id) { if (!remote[id]) push.push(id); });   // 이 기기에만 있던 기록 올리기
-      if (changed) saveWatched();
-      if (push.length) {
-        var batch = fb.db.batch();
-        var col = watchedCol(fb, u.uid);
-        push.forEach(function (id) {
-          batch.set(col.doc(id), { at: firebase.firestore.FieldValue.serverTimestamp() });
-        });
-        batch.commit().catch(function () {});
-      }
-      if (changed) {
-        refreshSeenBadges();
-        if (unseenOnly) buildView(true);
-      }
-    }).catch(function () {});
-  }
-
-  function cloudSetWatched(id) {
-    if (!fbUser || !window.firebase || !firebase.apps.length) return;
-    watchedCol({ db: firebase.firestore() }, fbUser.uid).doc(id)
-      .set({ at: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
-  }
-
   /* 화면에 그려진 배지를 현재 watched 기준으로 다시 칠한다 */
   function refreshSeenBadges() {
     Array.prototype.forEach.call(feed.querySelectorAll(".slide"), function (s) {
@@ -1043,41 +852,6 @@
     });
   }
 
-  function googleLogin() {
-    ensureFirebase().then(function (fb) {
-      var provider = new firebase.auth.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      fb.auth.signInWithPopup(provider).then(function (res) {
-        var n = res && res.user && res.user.displayName;
-        toast(n ? (n + "님, 로그인했어요 · 좋아요가 기기 간에 이어져요") : "로그인했어요 · 좋아요가 기기 간에 이어져요");
-      }).catch(function (err) {
-        var code = (err && err.code) || "";
-        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-          /* 사용자가 창을 닫았다 — 아무 말도 하지 않는다 */
-        } else if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(code)) {
-          fb.auth.signInWithRedirect(provider).catch(function () { toast("로그인 창을 열 수 없어요"); });
-        } else if (code === "auth/unauthorized-domain") {
-          toast("지금 주소에서는 로그인할 수 없어요");
-        } else if (code === "auth/network-request-failed") {
-          toast("인터넷 연결을 확인해 주세요");
-        } else {
-          toast("로그인하지 못했어요");
-        }
-      });
-    }).catch(function () { toast("로그인 기능을 불러오지 못했어요"); });
-  }
-
-  $("#gbtn").addEventListener("click", googleLogin);
-  $("#avatar").addEventListener("click", function () {
-    ensureFirebase().then(function (fb) {
-      fb.auth.signOut().then(function () {
-        toast("로그아웃했어요 · 좋아요는 이 기기에 남아 있어요");
-      }).catch(function () { toast("로그아웃하지 못했어요"); });
-    }).catch(function () {});
-  });
-  try {
-    if (localStorage.getItem(FB_LOGIN_KEY) === "1") { renderAuth(); ensureFirebase().catch(function () {}); }
-  } catch (e) {}
   function thumb(id) { return "thumbs/" + id + ".webp"; }
   function thumbFallback(id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
   function thumbShare(id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }   // 카톡 카드용(원격 절대주소)
@@ -1609,13 +1383,12 @@
       btn.innerHTML = ICON.heart;
     }
     saveLikes();
-    cloudSetLike(v.id, on);          // 로그인했으면 클라우드에도 반영(안 했으면 아무 일도 없다)
   }
 
   /* ── 시청 기록 ─────────────────────────────
      '본 영상'은 실제로 영상 길이의 3분의 2 이상을 재생했을 때만 기록한다.
      중간에 넘겨 끊긴 영상은 기록하지 않는다(누적 재생 시간 기준).
-     기록은 이 기기(localStorage)에 남고, 로그인하면 Firestore users/{uid}/watched 와 합친다. */
+     기록은 이 기기(localStorage)에 남는다. */
   var watchClock = null;
 
   function startWatchClock() {
@@ -1659,7 +1432,6 @@
     watched.add(id);
     saveWatched();
     refreshSeenBadges();
-    cloudSetWatched(id);          // 로그인했으면 클라우드에도 남긴다(안 했으면 아무 일도 없다)
     if (unseenOnly) toast("봤음으로 기록했어요");   // 안 본 것만 모드에서는 이 영상이 잠시 뒤 빠진다
   }
 
