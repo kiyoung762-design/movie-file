@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>yt embed verify</title>
+<style>
+ body{background:#111;color:#eee;font-family:monospace;padding:12px}
+ #p{position:fixed;left:-9999px;top:0;width:640px;height:360px}
+ #prog{font-size:20px;font-weight:bold;padding:8px 0}
+ #res{white-space:pre;font-size:13px;line-height:1.45}
+ .ok{color:#5f5} .bad{color:#f66} .unk{color:#fc6}
+</style></head><body>
+<div id="p"></div>
+<div id="prog">READY</div>
+<div id="res"></div>
+<script>
+var results = {}, host = document.getElementById('p');
+window.RESULTS = results;
+window.PROGRESS = 'READY';
+function loadAPI(){
+  return new Promise(function(res){
+    if (window.YT && window.YT.Player) return res();
+    window.onYouTubeIframeAPIReady = function(){ res(); };
+    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  });
+}
+function one(id, waitMs){
+  return new Promise(function(resolve){
+    host.innerHTML = '';
+    var d = document.createElement('div'); d.id = 'yt_' + id; host.appendChild(d);
+    var done = false, timer = null, player = null;
+    function finish(tag){
+      if (done) return; done = true;
+      clearTimeout(timer);
+      results[id] = tag;
+      window.RESULTS = results;
+      try { if (player && player.destroy) player.destroy(); } catch(e){}
+      resolve(tag);
+    }
+    try{
+      player = new YT.Player('yt_' + id, {
+        videoId: id, width: 640, height: 360,
+        playerVars: { autoplay:1, mute:1, playsinline:1, rel:0,
+                      origin: location.origin, enablejsapi:1, hl:'ko' },
+        events: {
+          onReady: function(ev){ try{ ev.target.mute(); ev.target.playVideo(); }catch(e){} },
+          onStateChange: function(ev){
+            if (ev.target !== player) return;
+            if (ev.data === 1 || ev.data === 3) setTimeout(function(){ finish('ok'); }, 1200);
+          },
+          onError: function(ev){
+            if (ev.target !== player) return;
+            finish('err' + ev.data);
+          }
+        }
+      });
+    }catch(e){ finish('exc'); return; }
+    timer = setTimeout(function(){
+      if (done) return;
+      var s = -1; try { s = player.getPlayerState(); } catch(e){}
+      finish((s === 1 || s === 3) ? 'ok' : 'unk' + s);
+    }, waitMs);
+  });
+}
+function paint(){
+  var keys = Object.keys(results);
+  var ok = 0, bad = 0, unk = 0;
+  keys.forEach(function(k){ if (results[k] === 'ok') ok++; else if (String(results[k]).indexOf('err') === 0) bad++; else unk++; });
+  window.PROGRESS = 'PROGRESS ' + keys.length + '/' + total + ' ok=' + ok + ' bad=' + bad + ' unk=' + unk;
+  document.getElementById('prog').textContent = window.PROGRESS;
+  document.getElementById('res').innerHTML = keys.map(function(k){
+    var v = results[k], c = v === 'ok' ? 'ok' : (String(v).indexOf('err') === 0 ? 'bad' : 'unk');
+    return '<span class="' + c + '">' + k + ' ' + v + '</span>';
+  }).join('\n');
+}
+var ids = [], total = 0;
+window.__run = async function(list, waitMs){
+  ids = list; total = list.length; results = window.RESULTS = {}; paint();
+  await loadAPI();
+  for (var i = 0; i < ids.length; i++){
+    if (window.STOP) { window.PROGRESS = 'STOPPED ' + Object.keys(results).length + '/' + total; return results; }
+    await one(ids[i], waitMs || 7000);
+    paint();
+    await new Promise(function(r){ setTimeout(r, 120); });
+  }
+  window.PROGRESS = 'DONE ' + total + '/' + total;
+  document.getElementById('prog').textContent = window.PROGRESS;
+  return results;
+};
+(function(){
+  var h = decodeURIComponent(location.hash.slice(1));
+  var list = h ? h.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
+  if (list.length) {
+    window.PROGRESS = 'START ' + list.length;
+    document.getElementById('prog').textContent = window.PROGRESS;
+    window.__run(list);
+  } else {
+    document.getElementById('prog').textContent = 'READY (no ids in #fragment)';
+  }
+})();
+</script>
+</body></html>
