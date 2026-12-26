@@ -3,19 +3,21 @@
 <title>yt embed verify</title>
 <style>
  body{background:#111;color:#eee;font-family:monospace;padding:12px}
- #p{position:static;width:640px;height:360px;margin:8px 0;border:1px solid #444;overflow:hidden}
+ #p{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+ .cell{width:384px;height:216px;border:1px solid #444;overflow:hidden}
  #prog{font-size:20px;font-weight:bold;padding:8px 0}
  #res{white-space:pre;font-size:13px;line-height:1.45}
  .ok{color:#5f5} .bad{color:#f66} .unk{color:#fc6}
 </style></head><body>
-<div id="p"></div>
 <div id="prog">READY</div>
 <div id="res"></div>
+<div id="p"></div>
 <script>
 var results = {}, host = document.getElementById('p');
 window.RESULTS = results;
 window.PROGRESS = 'READY';
 window.STOP = false;
+var total = 0;
 function loadAPI(){
   return new Promise(function(res){
     if (window.YT && window.YT.Player) return res();
@@ -24,10 +26,10 @@ function loadAPI(){
     document.head.appendChild(s);
   });
 }
-function one(id, waitMs){
+function makeOne(id, waitMs){
   return new Promise(function(resolve){
-    host.innerHTML = '';
-    var d = document.createElement('div'); d.id = 'yt_' + id; host.appendChild(d);
+    var cell = document.createElement('div'); cell.className = 'cell';
+    var d = document.createElement('div'); d.id = 'yt_' + id; cell.appendChild(d); host.appendChild(cell);
     var done = false, timer = null, settleTimer = null, player = null;
     function finish(tag){
       if (done) return; done = true;
@@ -35,11 +37,12 @@ function one(id, waitMs){
       results[id] = tag;
       window.RESULTS = results;
       try { if (player && player.destroy) player.destroy(); } catch(e){}
+      try { cell.remove(); } catch(e){}
       resolve(tag);
     }
     try{
       player = new YT.Player('yt_' + id, {
-        videoId: id, width: 640, height: 360,
+        videoId: id, width: 384, height: 216,
         playerVars: { autoplay:1, mute:1, playsinline:1, rel:0,
                       origin: location.origin, enablejsapi:1, hl:'ko' },
         events: {
@@ -73,15 +76,16 @@ function paint(){
     return '<span class="' + c + '">' + k + ' ' + v + '</span>';
   }).join('\n');
 }
-var ids = [], total = 0;
-window.__run = async function(list, waitMs){
-  ids = list; total = list.length; results = window.RESULTS = {}; paint();
+window.__run = async function(list, waitMs, par){
+  var ids = list; total = list.length; results = window.RESULTS = {}; paint();
   await loadAPI();
-  for (var i = 0; i < ids.length; i++){
+  var n = par || 1;
+  for (var i = 0; i < ids.length; i += n){
     if (window.STOP) { window.PROGRESS = 'STOPPED ' + Object.keys(results).length + '/' + total; return results; }
-    await one(ids[i], waitMs || 12000);
+    var group = ids.slice(i, i + n);
+    await Promise.all(group.map(function(id){ return makeOne(id, waitMs || 12000); }));
     paint();
-    await new Promise(function(r){ setTimeout(r, 120); });
+    await new Promise(function(r){ setTimeout(r, 250); });
   }
   window.PROGRESS = 'DONE ' + total + '/' + total;
   document.getElementById('prog').textContent = window.PROGRESS;
@@ -92,10 +96,13 @@ window.__run = async function(list, waitMs){
   var list = h ? h.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
   var m = location.search.match(/[?&]wait=(\d+)/);
   var waitMs = m ? parseInt(m[1], 10) : 12000;
+  var pm = location.search.match(/[?&]par=(\d+)/);
+  var par = pm ? parseInt(pm[1], 10) : 1;
   if (list.length) {
+    total = list.length;
     window.PROGRESS = 'START ' + list.length;
     document.getElementById('prog').textContent = window.PROGRESS;
-    window.__run(list, waitMs);
+    window.__run(list, waitMs, par);
   } else {
     document.getElementById('prog').textContent = 'READY (no ids in #fragment)';
   }
